@@ -42,7 +42,7 @@ def read_emails(target):
 
 def build_parser():
     """Build and return the CLI argument parser for PhishGuard."""
-    parser = argparse.ArgumentParser(prog="PhishGuard", description="Phishing email detection.")
+    parser = argparse.ArgumentParser(prog="phishguard", description="Phishing email detection.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     setup = sub.add_parser("setup", help="build the dataset, train, evaluate once (used by setup.sh)")
@@ -86,7 +86,7 @@ def cmd_train(args):
     dataset = data.load_sample()
     run_training(dataset)
 
-def run_training(dataset, final=False):
+def run_training(dataset):
     """actual function would be implemented here"""
     train_set, valid_set, test_set = data.split(dataset)
     trained_model = model.train(train_set)
@@ -109,10 +109,10 @@ def cmd_scan(args):
             msg_feat = features.structural_features(msg["sender"], msg["subject"], msg["body"])
             forest_scores, regress_scores = model.predict_layers(loaded_model, pd.DataFrame([msg]))
             forest_score = float(forest_scores[0])
-            regress_score = float(regression_scores[0])
-            final_score = float(model.fuse(forest_score, regression_score, loaded_model["weight"]))
+            regress_score = float(regress_scores[0])
+            final_score = float(model.fuse(forest_score, regress_score, loaded_model["weight"]))
             verdict = model.verdict(final_score, loaded_model["high"], loaded_model["low"])
-            scores = {"rf": forest_score, "lr": regression_score, "final": final_score}
+            scores = {"rf": forest_score, "lr": regress_score, "final": final_score}
             db.save_scan(connection, msg, scores, verdict, msg_feat, [])
             print(f"[{verdict}]: {msg.get('subject') or '<no subject>'} score({final_score:.2f})")
     finally:
@@ -126,8 +126,8 @@ def cmd_report(args):
         for verdict, count in db.verdict_counts(connection).items():
             print(f"{verdict}: {count}")
 
-        print(f"\n---Recent Scans(last {arg.slimit})---")
-        for scans in db.recent_scans(connection, args.limit):
+        print(f"\n---Recent Scans(last {args.limit})---")
+        for scan in db.recent_scans(connection, args.limit):
             print(f"#{scan['id']} {scan['scanned_at']} {scan['verdict']:<10} {scan['score']:.2f} "
                   f"{scan['subject']}")
 
