@@ -9,7 +9,7 @@ from email import policy
 from pathlib import Path
 
 def parse_eml(path):
-    """Read one .eml file -> {"source", "sender", "subject", "body"}. Prefers the HTML part (links matter)."""
+    """Read one .eml file and parse {"source", "sender", "subject", "body"}. Prefers the HTML part (links matter)."""
     msg = email.message_from_bytes(Path(path).read_bytes(), policy=policy.default)
     part = msg.get_body(preferencelist=("html", "plain"))
     body = ""
@@ -22,7 +22,7 @@ def parse_eml(path):
             "subject": str(msg.get("Subject", "")), "body": body}
 
 def read_emails(target):
-    """A .eml file, a folder of .eml files, or a CSV with sender/subject/body columns -> list of dicts."""
+    """A .eml file, a folder of .eml files, or a CSV with sender/subject/body columns to a list of dicts."""
     target = Path(target)
     if target.is_dir():
         return [parse_eml(p) for p in sorted(target.rglob("*.eml"))]
@@ -40,7 +40,8 @@ def read_emails(target):
     raise SystemExit(f"Unsupported input: {target} (use .eml, .csv or a folder)")
 
 def build_parser():
-    parser = argparse.ArgumentParser(prog="phishguard", description="Phishing email detection.")
+    """Build and return the CLI argument parser for PhishGuard."""
+    parser = argparse.ArgumentParser(prog="PhishGuard", description="Phishing email detection.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     setup = sub.add_parser("setup", help="build the dataset, train, evaluate once (used by setup.sh)")
@@ -65,7 +66,6 @@ def main(argv=None):
     commands[args.command](args)
 
 def cmd_setup(args  ):
-    """Database init and building dataset"""
     db.connect()
     try:
         dataset = data.load_sample(args) if args.sample  else data.build_dataset(args)
@@ -73,6 +73,7 @@ def cmd_setup(args  ):
         db.close()
 
 def cmd_build_data(args):
+    """Builds the dataset and print row counts per source."""
     db.connect()
     try:
         dataset = data.build_dataset(args)
@@ -93,7 +94,7 @@ def cmd_train(args):
         connection.close()
 
 def cmd_scan(args):
-    """Load the model, scan emails from the target, save results, and print summaries."""
+    """Loads the model, scan emails from the target, save results, and print summaries."""
     loaded_model = model.load()
     connection = db.connect()
     try:
@@ -127,7 +128,7 @@ def cmd_report(args):
         db.close()
 
 def cmd_review(args):
-    """Mark a scan as reviewed and report whether it succeeded."""
+    """Marks a recent scan as reviewed and report whether it succeeded."""
     connection = db.connect()
     try:
         works = db.works_reviewed(connection, args.scan_id, args.label)
