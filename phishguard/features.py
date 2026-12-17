@@ -10,6 +10,23 @@ from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
+def extract_urls(body):
+    """All URLs in href attributes and in the plain text, no duplicates, no mailto."""
+    if not isinstance(body, str) or not body:
+        return []
+    found = []
+    if "<" in body and ">" in body:
+        soup = BeautifulSoup(body, "html.parser")
+        for a in soup.find_all("a", href=True):
+            found.append(a["href"].strip())
+    for match in URL_RE.finditer(body):
+        found.append(match.group(0).rstrip(".,;:"))
+    urls = []
+    for url in found:
+        if url and url not in urls and not url.lower().startswith(("mailto:", "#")):
+            urls.append(url)
+    return urls
+
 def url_host(url):
     """'http://Sub.Example.com/x' to 'sub.example.com'"""
     if url.lower().startswith("www."):
