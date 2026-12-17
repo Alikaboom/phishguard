@@ -75,13 +75,12 @@ def cmd_setup():
 
 def cmd_build_data(args):
     """Builds the dataset and print row counts per source."""
-    db.connect()
+    connection = db.connect()
     try:
-        dataset = data.build_dataset(args)
-        for source, rows in dataset.items():
-            print(f"{source}:{len(rows)}")
+        dataset = data.build_dataset()
+        print(dataset["source"].value_counts())
     finally:
-        db.close()
+        connection.close()
 
 def cmd_train(args):
     dataset = data.load_sample()
