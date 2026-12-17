@@ -1,0 +1,41 @@
+sender,subject,body,label
+no-reply@dhl-parcel-track.example,Your parcel is on hold,"<html><body>Your package could not be delivered. Pay the customs fee of 1.99 EUR: <a href=""http://198.51.100.7/dhl/pay"">Pay now</a></body></html>",1
+it-support1@company.example,Scheduled server maintenance (1),The file server will be offline on Saturday from 08:00 to 10:00 for scheduled updates. No action is needed from you.,0
+facilities@company.example,Office closed on Monday,Reminder: the office will be closed on Monday for maintenance. Please work from home that day.,0
+david.miller@company.example,Feedback on the proposal,"I read the proposal over the weekend. Section 3 needs more detail on costs, otherwise it looks good. Happy to talk tomorrow.",0
+it-support@company.example,Scheduled server maintenance,The file server will be offline on Saturday from 08:00 to 10:00 for scheduled updates. No action is needed from you.,0
+anna.schmidt@company.example,Minutes from Tuesday's planning meeting,"Hi all, attached are the minutes from Tuesday. Main points: budget review moves to next week, and Tom will circulate the draft schedule on Friday. Thanks, Anna",0
+anna.schmidt1@company.example,Minutes from Tuesday's planning meeting (1),"Hi all, attached are the minutes from Tuesday. Main points: budget review moves to next week, and Tom will circulate the draft schedule on Friday. Thanks, Anna",0
+it-helpdesk29311@mail-office365.example,Password expires today (1),Your mailbox password expires today. Click here to keep your password: http://office365-renew.example.net/keep?u=you . Failure to confirm will lock your account.,1
+apple-id@appleid-locked.example,Your Apple ID was locked,Your Apple ID was locked for security reasons. Verify your identity at http://appleid.verify-now.example/unlock within 12 hours.,1
+tom.becker@company.example,Re: draft schedule,Thanks Anna. I will send the draft schedule by Friday afternoon. Let me know if the room booking for Thursday still works.,0
+david.miller1@company.example,Feedback on the proposal (1),"I read the proposal over the weekend. Section 3 needs more detail on costs, otherwise it looks good. Happy to talk tomorrow.",0
+security@paypa1-verify.example,Urgent: your account has been suspended,"<html><body><p>Dear customer,</p><p>We detected unusual activity. Your account is <b>suspended</b>. <a href=""http://192.0.2.15/login/verify"">Verify immediately</a> or it will be closed within 24 hours!</p></body></html>",1
+apple-id1@appleid-locked.example,Your Apple ID was locked (1),Your Apple ID was locked for security reasons. Verify your identity at http://appleid.verify-now.example/unlock within 12 hours.,1
+mark.jones@company.example,Lunch on Wednesday?,"Sure, Wednesday works. Shall we meet at the cafe downstairs at 12:30?",0
+hr1@company.example,Holiday calendar 2027 (1),Please find the holiday calendar for 2027 on the intranet. Submit your leave requests before the end of January.,0
+hr@company.example,Holiday calendar 2027,Please find the holiday calendar for 2027 on the intranet. Submit your leave requests before the end of January.,0
+billing1@netf1ix-support.example,Payment declined - update your details (1),"<html><body>We could not process your payment. <a href=""http://netflix.account-update.example/billing"">Update your billing information</a> now to avoid interruption!!!</body></html>",1
+tom.becker1@company.example,Re: draft schedule (1),Thanks Anna. I will send the draft schedule by Friday afternoon. Let me know if the room booking for Thursday still works.,0
+hr-department1@payroll-update.example,Salary adjustment document (1),Please review your salary adjustment. Login with your company password at http://payroll-portal.example.org/review to view the document before end of day.,1
+barrister.james1@consult-law.example,Confidential business proposal (1),"Dear friend, I am a barrister representing a late client with 15.5 million dollars. I need a trusted foreign partner to receive the funds. You will receive 30 percent. Reply urgently with your phone number.",1
+sara.klein@company.example,Urgent: client call moved,"Hi team, the client call has moved to 3pm today, so please join on time. The dial-in details are unchanged.",0
+facilities1@company.example,Office closed on Monday (1),Reminder: the office will be closed on Monday for maintenance. Please work from home that day.,0
+hr-department@payroll-update.example,Salary adjustment document,Please review your salary adjustment. Login with your company password at http://payroll-portal.example.org/review to view the document before end of day.,1
+admin1@secure-bank-alerts.example,Action required: confirm your identity (1),"<html><body><form action=""http://203.0.113.9/collect""><input name=""card""></form>Confirm your card details to restore access.</body></html>",1
+sara.klein1@company.example,Urgent: client call moved (1),"Hi team, the client call has moved to 3pm today, so please join on time. The dial-in details are unchanged.",0
+lisa.wong@company.example,Quarterly report figures,"Hi Mark, the quarterly figures are in the shared folder. Revenue is slightly up compared to last quarter. Can we discuss on Wednesday?",0
+billing@netf1ix-support.example,Payment declined - update your details,"<html><body>We could not process your payment. <a href=""http://netflix.account-update.example/billing"">Update your billing information</a> now to avoid interruption!!!</body></html>",1
+it-helpdesk2931@mail-office365.example,Password expires today,Your mailbox password expires today. Click here to keep your password: http://office365-renew.example.net/keep?u=you . Failure to confirm will lock your account.,1
+lisa.wong1@company.example,Quarterly report figures (1),"Hi Mark, the quarterly figures are in the shared folder. Revenue is slightly up compared to last quarter. Can we discuss on Wednesday?",0
+newsletter@university.example,Library opening hours during exams,"<html><body><p>During the exam period the library is open until midnight. See the <a href=""https://www.university.example/library/hours"">opening hours page</a>.</p></body></html>",0
+crypto1@bitcoin-double.example,Double your bitcoin today (1),Send 0.1 BTC and receive 0.2 BTC back instantly. This exclusive offer ends tonight. Click http://btc-double.example/claim,1
+newsletter1@university.example,Library opening hours during exams (1),"<html><body><p>During the exam period the library is open until midnight. See the <a href=""https://www.university.example/library/hours"">opening hours page</a>.</p></body></html>",0
+prize1@lottery-winners.example,CONGRATULATIONS YOU ARE A WINNER (1),"You have won 1,000,000 USD in our annual draw. To claim, reply with your full name, bank account and a processing fee. Limited time offer!",1
+admin@secure-bank-alerts.example,Action required: confirm your identity,"<html><body><form action=""http://203.0.113.9/collect""><input name=""card""></form>Confirm your card details to restore access.</body></html>",1
+mark.jones1@company.example,Lunch on Wednesday? (1),"Sure, Wednesday works. Shall we meet at the cafe downstairs at 12:30?",0
+barrister.james@consult-law.example,Confidential business proposal,"Dear friend, I am a barrister representing a late client with 15.5 million dollars. I need a trusted foreign partner to receive the funds. You will receive 30 percent. Reply urgently with your phone number.",1
+prize@lottery-winners.example,CONGRATULATIONS YOU ARE A WINNER,"You have won 1,000,000 USD in our annual draw. To claim, reply with your full name, bank account and a processing fee. Limited time offer!",1
+no-reply1@dhl-parcel-track.example,Your parcel is on hold (1),"<html><body>Your package could not be delivered. Pay the customs fee of 1.99 EUR: <a href=""http://198.51.100.7/dhl/pay"">Pay now</a></body></html>",1
+crypto@bitcoin-double.example,Double your bitcoin today,Send 0.1 BTC and receive 0.2 BTC back instantly. This exclusive offer ends tonight. Click http://btc-double.example/claim,1
+security1@paypa1-verify.example,Urgent: your account has been suspended (1),"<html><body><p>Dear customer,</p><p>We detected unusual activity. Your account is <b>suspended</b>. <a href=""http://192.0.2.15/login/verify"">Verify immediately</a> or it will be closed within 24 hours!</p></body></html>",1

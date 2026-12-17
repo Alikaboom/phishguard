@@ -1,0 +1,9 @@
+From: no-reply@dhl-parcel-track.example
+To: you@company.example
+Subject: Your parcel is on hold
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body>Your package could not be delivered. Pay the customs fee of 1.99 =
+EUR: <a href=3D"http://198.51.100.7/dhl/pay">Pay now</a></body></html>

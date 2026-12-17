@@ -1,0 +1,10 @@
+From: security@paypa1-verify.example
+To: you@company.example
+Subject: Urgent: your account has been suspended
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Dear customer,</p><p>We detected unusual activity. Your accoun=
+t is <b>suspended</b>. <a href=3D"http://192.0.2.15/login/verify">Verify imme=
+diately</a> or it will be closed within 24 hours!</p></body></html>
