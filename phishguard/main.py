@@ -105,13 +105,16 @@ def cmd_scan(args):
     loaded_model = model.load()
     connection = db.connect()
     try:
-        for email in read_emails(args.target):
-            features = features.structural_features(sender, subject, body)
-            layer1_score = model.score(loaded_model,[features])[0]
-            layer2_score = model.score(email)
-            final_score, verdict = fuse(layer1_score, layer2_score)
-            db.save_scan(connection, email, final_score, verdict)
-            print(f"[{verdict}]: {email.get('subject','<no subject>')} score({final_score:.2f}) ")
+        for msg in read_emails(args.target):
+            msg_feat = features.structural_features(msg["sender"], msg["subject"], msg["body"])
+            forest_scores, regress_scores = model.predict_layers(loaded_model, pd.DataFrame([msg]))
+            forest_score = float(forest_scores[0])
+            regress_score = float(regression_scores[0])
+            final_score = float(model.fuse(forest_score, regression_score, loaded_model["weight"]))
+            verdict = model.verdict(final_score, loaded_model["high"], loaded_model["low"])
+            scores = {"rf": forest_score, "lr": regression_score, "final": final_score}
+            db.save_scan(connection, msg, scores, verdict, msg_feat, [])
+            print(f"[{verdict}]: {msg.get('subject') or '<no subject>'} score({final_score:.2f})")
     finally:
         connection.close()
 
@@ -138,11 +141,11 @@ def cmd_review(args):
     """Marks a recent scan as reviewed and report whether it succeeded."""
     connection = db.connect()
     try:
-        works = db.works_reviewed(connection, args.scan_id, args.label)
+        works = db.mark_reviewed(connection, args.scan_id, args.label)
         if works:
             print(f"Scan {args.scan_id} is marked as {args.label}.")
         else:
-            print(f"Failed: Scan {args.label} not found or updated.")
+            print(f"Failed: Scan {args.scan_id} not found or updated.")
     finally:
         connection.close()
 
