@@ -29,7 +29,7 @@ def extract_urls(body):
         soup = BeautifulSoup(body, "html.parser")
         for a in soup.find_all("a", href=True):
             found.append(a["href"].strip())
-    for match in URL_RE.finditer(body):
+    for match in URL_expression.finditer(body):
         found.append(match.group(0).rstrip(".,;:"))
     urls = []
     for url in found:
@@ -59,5 +59,5 @@ def clean_subject(subject):
     """Lower-case, no punctuation, single spaces."""
     if not isinstance(subject, str):
         return ""
-    subject = PUNCT_RE.sub(" ", subject.lower())
-    return SPACES_RE.sub(" ", subject).strip()
+    subject = Punct_expression.sub(" ", subject.lower())
+    return Spaces_expression.sub(" ", subject).strip()
