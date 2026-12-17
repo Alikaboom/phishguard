@@ -106,7 +106,7 @@ def cmd_scan(args):
     connection = db.connect()
     try:
         for email in read_emails(args.target):
-            features = extract_structural_features(email)
+            features = features.structural_features(sender, subject, body)
             layer1_score = model.score(loaded_model,[features])[0]
             layer2_score = model.score(email)
             final_score, verdict = fuse(layer1_score, layer2_score)
@@ -117,22 +117,22 @@ def cmd_scan(args):
 
 def cmd_report(args):
     """Print verdict counts, recent scans, and top hosts."""
-    db.connect()
+    connection = db.connect()
     try:
-        limit = getattr(args, "limit",15)
         print("---Verdict counts---")
-        for verdict, count in db.verdict_counts.items():
-            print(f"{verdict}:{count}")
+        for verdict, count in db.verdict_counts(connection).items():
+            print(f"{verdict}: {count}")
 
-        print(f"\n---Recent Scans(last {limit})---")
-        for recent_scans in db.recent_scans(limit=limit):
-            print(recent_scans)
+        print(f"\n---Recent Scans(last {arg.slimit})---")
+        for scans in db.recent_scans(connection, args.limit):
+            print(f"#{scan['id']} {scan['scanned_at']} {scan['verdict']:<10} {scan['score']:.2f} "
+                  f"{scan['subject']}")
 
-        print(f"\n---Top Hosts---")
-        for top_hosts in db.top_hosts():
-            print(top_hosts)
+        print("\n--- Hosts in flagged emails ---")
+        for host in db.top_hosts(connection):
+            print(f"{host['host']}: {host['count']}")
     finally:
-        db.close()
+        connection.close()
 
 def cmd_review(args):
     """Marks a recent scan as reviewed and report whether it succeeded."""
