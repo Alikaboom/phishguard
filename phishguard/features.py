@@ -7,8 +7,18 @@ Layer 2 (Logistic Regression) gets text: subject, URLs, body.
 import ipaddress
 import re
 from urllib.parse import urlparse
-
 from bs4 import BeautifulSoup
+
+URL_expression = re.compile(r"""(?:https?://|www\.)[^\s<>"')\]]+""", re.IGNORECASE)
+Punct_expression = re.compile(r"[^\w\s]")
+Spaces_expression = re.compile(r"\s+")
+
+Urgency_words = ["urgent", "immediately", "verify", "suspended", "locked", "confirm",
+                 "password", "account", "click", "winner", "unusual activity"]
+
+feature_names = ["num_links", "num_ip_links", "max_host_length", "num_html_tags", "has_form",
+                 "num_exclamations", "uppercase_ratio", "urgency_words", "body_length",
+                 "sender_has_digits"]
 
 def extract_urls(body):
     """All URLs in href attributes and in the plain text, no duplicates, no mailto."""
