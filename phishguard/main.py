@@ -84,25 +84,22 @@ def cmd_build_data(args):
         db.close()
 
 def cmd_train(args):
-    if args.sample:
-        dataset = data.load_sample()
-    elif data.MERGED_FILE.exists():
-        dataset = pd.read_parquet(data.MERGED_FILE)
-    else:
-        raise SystemExit("No dataset yet: run `phishguard build-data` first, or use --sample.")
-    run_training(dataset, final=args.final)
+    dataset = data.load_sample()
+    run_training(dataset)
 
 def run_training(dataset, final=False):
     """actual function would be implemented here"""
-    connection = db.connect
-    try:
-        dataset = data.load_sample() if getattr(args, "sample", False) else data.build_dataset()
-        train_DF, valid_DF, test_DF = data.split(dataset)
-        trained_model = model.train(train_DF)
-        L1_valid, L2_valid = model.predict_layers(trained_model, valid_DF)
+    train_set, valid_set, test_set = data.split(dataset)
+    trained_model = model.train(train_set)
+    valid_labels = valid_set["label"].to_numpy()
+    forest_scores, regress_scores = model.predict_layers(trained_model, valid_set)
+    trained_model["weight"], weight_history = model.tune_weight(forest_scores, regress_scores, valid_labels)
+    valid_scores = model.fuse(forest_scores, regress_scores, trained_model["weight"])
+    trained_model["high"], trained_model["low"] = model.tune_thresholds(valid_scores, valid_labels)
+    model.save(trained_model)
 
-    finally:
-        connection.close()
+    print(f"weight={trained_model['weight']:.2f}  high={trained_model['high']:.2f}  low={trained_model['low']:.2f}")
+    return trained_model
 
 def cmd_scan(args):
     """Loads the model, scan emails from the target, save results, and print summaries."""
