@@ -5,6 +5,7 @@ Command line: setup, build-data, train, scan, report, review.
 import argparse
 import email
 import sys
+import pandas as pd
 from email import policy
 from pathlib import Path
 
@@ -83,6 +84,16 @@ def cmd_build_data(args):
         db.close()
 
 def cmd_train(args):
+    if args.sample:
+        dataset = data.load_sample()
+    elif data.MERGED_FILE.exists():
+        dataset = pd.read_parquet(data.MERGED_FILE)
+    else:
+        raise SystemExit("No dataset yet: run `phishguard build-data` first, or use --sample.")
+    run_training(dataset, final=args.final)
+
+def run_training(dataset, final=False):
+    """actual function would be implemented here"""
     connection = db.connect
     try:
         dataset = data.load_sample() if getattr(args, "sample", False) else data.build_dataset()
