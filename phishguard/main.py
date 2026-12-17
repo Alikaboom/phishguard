@@ -66,12 +66,12 @@ def main(argv=None):
                 "scan": cmd_scan, "report": cmd_report, "review": cmd_review}
     commands[args.command](args)
 
-def cmd_setup(args  ):
-    db.connect()
+def cmd_setup():
+    connection = db.connect()
     try:
-        dataset = data.load_sample(args) if args.sample  else data.build_dataset(args)
+        dataset = data.load_sample() if args.sample  else data.build_dataset()
     finally:
-        db.close()
+        connection.close()
 
 def cmd_build_data(args):
     """Builds the dataset and print row counts per source."""
