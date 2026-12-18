@@ -75,3 +75,25 @@ def save_model_run(connection, params, metrics):
         cursor = connection.execute("INSERT INTO model_runs (trained_at, params, metrics) VALUES (?, ?, ?)",
                               (now(), json.dumps(params), json.dumps(metrics)))
     return cursor.lastrowid
+
+def recent_scans(connection, limit=20, verdict=None):
+    """""Return the most recent scans, optionally filtered by verdict."""
+    if verdict:
+        return connection.execute("SELECT * FROM scans WHERE verdict = ? ORDER BY id DESC LIMIT ?",
+                            (verdict, limit)).fetchall()
+    return connection.execute("SELECT * FROM scans ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+
+def verdict_counts(connection):
+    """Return total scan counts grouped by verdict."""
+    counts = {"PHISHING": 0, "SUSPICIOUS": 0, "LEGITIMATE": 0}
+    for row in connection.execute("SELECT verdict, COUNT(*) AS count FROM scans GROUP BY verdict"):
+        counts[row["verdict"]] = row["count"]
+    return counts
+
+def top_hosts(connection, limit=10):
+    """Hosts seen most often in flagged (PHISHING or SUSPICIOUS) emails."""
+    return connection.execute(
+        "SELECT scan_urls.host AS host, COUNT(*) AS count, MAX(scan_urls.is_ip) AS is_ip "
+        "FROM scan_urls JOIN scans ON scans.id = scan_urls.scan_id "
+        "WHERE scans.verdict != 'LEGITIMATE' "
+        "GROUP BY scan_urls.host ORDER BY count DESC LIMIT ?", (limit,)).fetchall()
