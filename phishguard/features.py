@@ -88,3 +88,22 @@ def clean_body(body, remove_stopwords=False):
 def url_text(body):
     """All URLs of the email as one lower-case string (feeds a character n-gram vectorizer)."""
     return " ".join(extract_urls(body)).lower()
+
+def add_text_columns(emails, remove_stopwords=False):
+    """Copy of the table with subject_clean, body_clean and url_text (what Layer 2 reads)."""
+    table = emails.copy()
+    table["subject_clean"] = table["subject"].map(clean_subject)
+    table["body_clean"] = table["body"].map(lambda body: clean_body(body, remove_stopwords))
+    table["url_text"] = table["body"].map(url_text)
+    return table
+
+
+def feature_matrix(emails):
+    """One row of structural features per email, columns = FEATURE_NAMES (what Layer 1 reads)."""
+    rows = []
+    for sender, subject, body in zip(emails["sender"], emails["subject"], emails["body"]):
+        rows.append(structural_features(sender, subject, body))
+    return pd.DataFrame(rows, columns=FEATURE_NAMES).astype(float)
+
+def structural_features(sender, subject, body):
+    return
