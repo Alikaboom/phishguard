@@ -112,8 +112,17 @@ def run_training(dataset, final=False):
         test_scores = model.fuse(test_forest_scores, test_regression_scores, trained_model["weight"])
         results["test"] = evaluate.metrics(test_labels, test_scores, trained_model["high"])
 
-    print(f"weight={trained_model['weight']:.2f}  high={trained_model['high']:.2f}  low={trained_model['low']:.2f}")
-    return trained_model
+        phishing_share = float(train_set["label"].mean())
+        ablation_table = evaluate.ablation(test_forest_scores, test_regression_scores, test_scores, test_labels, trained_model["high"], phishing_share)
+        ablation_table.to_csv(evaluate.FIGURES_DIR / "ablation.csv", index=False)
+
+        source_table = evaluate.per_source(test_set, test_scores, trained_model["high"])
+        source_table.to_csv(evaluate.FIGURES_DIR / "per_source.csv", index=False)
+
+        test_predictions = (test_scores >= trained_model["high"]).astype(int)
+        evaluate.plot_confusion(test_labels, test_predictions, "confusion_test.png", "Test set")
+    model.save(trained_model)
+    connection = db.connect()
 
 def cmd_scan(args):
     """Loads the model, scan emails from the target, save results, and print summaries."""
