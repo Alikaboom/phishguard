@@ -1,2 +1,10 @@
+__pycache__/
 .venv/
+.pytest_cache/
+data/raw/*
+!data/raw/.gitkeep
+data/emails.parquet
+var/*
+!var/.gitkeep
+models/*.joblib
 .idea/
