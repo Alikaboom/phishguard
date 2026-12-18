@@ -52,3 +52,26 @@ def connect(path=None):
     connection.execute("PRAGMA foreign_keys = ON")
     connection.executescript(SCHEMA)
     return connection
+
+def save_scan(connection, email, scores, verdict, features, urls):
+    """
+    Store one scan with its URLs in a single transaction. Returns the scan id.
+    email:  {"source", "sender", "subject"} scores: {"rf", "lr", "final"} urls:   [(url, host, is_ip), etc.]
+    """
+    with connection:
+        cursor = connection.execute(
+            "INSERT INTO scans (scanned_at, source, sender, subject, score_rf, score_lr, score, verdict, features) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (now(), email.get("source"), email.get("sender"), email.get("subject"),
+             scores.get("rf"), scores.get("lr"), float(scores["final"]), verdict, json.dumps(features)))
+        scan_id = cursor.lastrowid
+        for url, host, is_ip in urls:
+            connection.execute("INSERT INTO scan_urls (scan_id, url, host, is_ip) VALUES (?, ?, ?, ?)",
+                         (scan_id, url, host, int(is_ip)))
+    return scan_id
+
+def save_model_run(connection, params, metrics):
+    with connection:
+        cursor = connection.execute("INSERT INTO model_runs (trained_at, params, metrics) VALUES (?, ?, ?)",
+                              (now(), json.dumps(params), json.dumps(metrics)))
+    return cursor.lastrowid
