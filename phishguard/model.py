@@ -32,3 +32,14 @@ def build_layer2():
         ("text", text),
         ("clf", LogisticRegression(max_iter=2000, class_weight="balanced")),
     ])
+
+def fuse(p_rf, p_lr, weight):
+    """Weighted soft vote. weight of one means Random Forest only, weight of zero Logistic Regression only."""
+    return weight * np.asarray(p_rf) + (1 - weight) * np.asarray(p_lr)
+
+def verdict(score, high=default_high, low=default_low):
+    if score >= high:
+        return "Phishing"
+    if score >= low:
+        return "Suspicious"
+    return "Legitimate"
