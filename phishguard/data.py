@@ -24,3 +24,21 @@ COLUMNS = ["source", "sender", "subject", "body", "label"]
 MAX_ROWS_PER_SOURCE = 20_000
 ENRON_TOTAL_ROWS = 517_401
 SEED = 42
+
+# key: (kaggle handle, file inside it, url to cite in the report)
+DATASETS = {
+    "kaggle_phishing": ("subhajournal/phishingemails", "Phishing_Email.csv",
+                        "https://www.kaggle.com/datasets/subhajournal/phishingemails"),
+    "nazario": ("naserabdullahalam/phishing-email-dataset", "Nazario.csv",
+                "https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset"),
+    "nigerian_fraud": ("naserabdullahalam/phishing-email-dataset", "Nigerian_Fraud.csv",
+                       "https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset"),
+    "enron": ("wcukierski/enron-email-dataset", "emails.csv",
+              "https://www.kaggle.com/datasets/wcukierski/enron-email-dataset"),
+    "clinton": ("kaggle/hillary-clinton-emails", "Emails.csv",
+                "https://www.kaggle.com/datasets/kaggle/hillary-clinton-emails"),
+    "ceas08": ("naserabdullahalam/phishing-email-dataset", "CEAS_08.csv",
+               "https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset"),
+}
+DEFAULT_SOURCES = ["kaggle_phishing", "nazario", "nigerian_fraud", "enron", "clinton"]
+EXTRA_SOURCES = ["ceas08"]
