@@ -156,3 +156,31 @@ def parse_raw_email(raw_text):
             else:
                 body = str(payload or "")
     return sender, subject, body
+
+def load_enron(path):
+    """
+    emails.csv ('file', 'message')read in chunks and sample from every chunk.
+    Sampling only the first rows would give the first few mailboxes, so each chunk is sampled.
+    A small file (tests, partial download) is kept whole in case of interruption.
+    """
+    fraction = min(1.0, (MAX_ROWS_PER_SOURCE * 1.2) / ENRON_TOTAL_ROWS)
+    sampled_chunks = []
+    all_chunks = []
+    rows_seen = 0
+    for chunk in pd.read_csv(path, chunksize=50_000):
+        rows_seen += len(chunk)
+        if rows_seen <= MAX_ROWS_PER_SOURCE:
+            all_chunks.append(chunk)
+        sampled_chunks.append(chunk.sample(frac=fraction, random_state=SEED))
+    if rows_seen <= MAX_ROWS_PER_SOURCE:
+        chosen = pd.concat(all_chunks, ignore_index=True)
+    else:
+        chosen = pd.concat(sampled_chunks, ignore_index=True)
+    senders, subjects, bodies = [], [], []
+    for raw_text in chosen["message"]:
+        sender, subject, body = parse_raw_email(str(raw_text))
+        senders.append(sender)
+        subjects.append(subject)
+        bodies.append(body)
+    table = pd.DataFrame({"sender": senders, "subject": subjects, "body": bodies, "label": 0})
+    return clean(table, "enron")
