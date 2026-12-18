@@ -43,3 +43,21 @@ def verdict(score, high=default_high, low=default_low):
     if score >= low:
         return "Suspicious"
     return "Legitimate"
+
+def train(train_set):
+    """Train Layer 1 on the structural features and Layer 2 on the text views."""
+    labels = train_set["label"].to_numpy()
+    layer1 = build_layer1()
+    layer1.fit(features.feature_matrix(train_set), labels)
+    layer2 = build_layer2()
+    layer2.fit(features.add_text_columns(train_set), labels)
+    return {"layer1": layer1, "layer2": layer2,
+            "weight": DEFAULT_WEIGHT, "high": DEFAULT_HIGH, "low": DEFAULT_LOW}
+
+def predict_layers(trained_model, emails):
+    """Return a (forest_scores, regression_scores) phishing probabilities for each email."""
+    forest_scores = trained_model["layer1"].predict_proba(features.feature_matrix(emails))[:, 1]
+    regression_scores = trained_model["layer2"].predict_proba(features.add_text_columns(emails))[:, 1]
+    return forest_scores, regression_scores
+
+
