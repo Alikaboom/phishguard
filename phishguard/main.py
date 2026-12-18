@@ -94,14 +94,16 @@ def cmd_train(args):
 
 def run_training(dataset, final=False):
     """actual function would be implemented here"""
-    train_set, valid_set, test_set = data.split(dataset)
+    evaluate.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    train_set, validation_set, test_set = data.split(dataset)
     trained_model = model.train(train_set)
-    valid_labels = valid_set["label"].to_numpy()
-    forest_scores, regress_scores = model.predict_layers(trained_model, valid_set)
-    trained_model["weight"], weight_history = model.tune_weight(forest_scores, regress_scores, valid_labels)
-    valid_scores = model.fuse(forest_scores, regress_scores, trained_model["weight"])
-    trained_model["high"], trained_model["low"] = model.tune_thresholds(valid_scores, valid_labels)
-    model.save(trained_model)
+    validation_labels = validation_set["label"].to_numpy()
+    forest_scores, regression_scores = model.predict_layers(trained_model, validation_set)
+    trained_model["weight"], weight_history = model.tune_weight(forest_scores, regression_scores, validation_labels)
+    pd.DataFrame(weight_history).to_csv(evaluate.FIGURES_DIR / "weight_curve.csv", index=False)
+    validation_scores = model.fuse(forest_scores, regression_scores, trained_model["weight"])
+    trained_model["high"], trained_model["low"] = model.tune_thresholds(validation_scores, validation_labels)
+    results = {"validation": evaluate.metrics(validation_labels, validation_scores, trained_model["high"])}
 
     print(f"weight={trained_model['weight']:.2f}  high={trained_model['high']:.2f}  low={trained_model['low']:.2f}")
     return trained_model
