@@ -28,3 +28,36 @@ def metrics(true_labels, scores, threshold=0.5):
         "confusion": {"tn": int(true_negatives), "fp": int(false_positives),
                       "fn": int(false_negatives), "tp": int(true_positives)},
     }
+
+def plot_confusion(y_true, y_pred, filename, title=""):
+    """Save a confusion-matrix PNG in var/figures/ and return its path."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import ConfusionMatrixDisplay
+
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    display = ConfusionMatrixDisplay.from_predictions(y_true, y_pred, display_labels=["legit", "phishing"])
+    display.ax_.set_title(title)
+    path = FIGURES_DIR / filename
+    display.figure_.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(display.figure_)
+    return path
+
+def ablation(forest_scores, regression_scores, fused_scores, true_labels, threshold, phishing_share):
+    """
+    Majority baseline vs Random Forest only vs Logistic Regression only vs fused, same rows.
+    phishing_share = share of phishing in the train set. the baseline predicts it for everyone.
+    """
+    candidates = [
+        ("Majority baseline", np.full(len(true_labels), phishing_share)),
+        ("Layer 1: Random Forest", forest_scores),
+        ("Layer 2: Logistic Regression", regression_scores),
+        ("Fused soft vote", fused_scores),
+    ]
+    rows = []
+    for name, scores in candidates:
+        row = {"model": name}
+        row.update(flatten(metrics(true_labels, scores, threshold)))
+        rows.append(row)
+    return pd.DataFrame(rows)
