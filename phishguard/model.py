@@ -61,3 +61,27 @@ def predict_layers(trained_model, emails):
     return forest_scores, regression_scores
 
 
+def tune_weight(forest_scores, regression_scores, validation_labels):
+    """Find the optimal fusion weight minimizing log loss and return (best_weight, history)."""
+    history = []
+    for weight in np.linspace(0.0, 1.0, 21):
+        fused_scores = np.clip(fuse(forest_scores, regression_scores, weight), 1e-6, 1 - 1e-6)
+        loss = log_loss(validation_labels, fused_scores, labels=[0, 1])
+        history.append({"weight": round(float(weight), 2), "log_loss": float(loss)})
+    best = min(history, key=lambda entry: entry["log_loss"])
+    return best["weight"], history
+
+def tune_thresholds(validation_scores, validation_labels, max_fpr=0.005, min_recall=0.98):
+    """
+    Phishing cut-off: smallest threshold with false-positive rate <= max_fpr.
+    Suspicious cut-off: largest threshold that still catches min_recall of the phishing.
+    """
+    false_positive_rates, true_positive_rates, thresholds = roc_curve(validation_labels, validation_scores)
+    thresholds = np.clip(thresholds, 0.0, 1.0)
+
+    allowed_for_phishing = false_positive_rates <= max_fpr
+    high = float(thresholds[allowed_for_phishing].min()) if allowed_for_phishing.any() else 1.0
+
+    allowed_for_suspicious = true_positive_rates >= min_recall
+    low = float(thresholds[allowed_for_suspicious].max()) if allowed_for_suspicious.any() else 0.0
+    return high, min(low, high)
