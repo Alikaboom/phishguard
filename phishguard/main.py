@@ -66,12 +66,12 @@ def main(argv=None):
                 "scan": cmd_scan, "report": cmd_report, "review": cmd_review}
     commands[args.command](args)
 
-def cmd_setup():
+def cmd_setup(args):
+    """Database, dataset, training and the one final test run."""
     connection = db.connect()
-    try:
-        dataset = data.load_sample() if args.sample  else data.build_dataset()
-    finally:
-        connection.close()
+    connection.close()
+    dataset = data.load_sample() if args.sample else data.build_dataset()
+    run_training(dataset, final=True)
 
 def cmd_build_data(args):
     """Builds the dataset and print row counts per source."""
@@ -83,10 +83,16 @@ def cmd_build_data(args):
         connection.close()
 
 def cmd_train(args):
-    dataset = data.load_sample()
-    run_training(dataset)
+    """Train on the sample or the merged dataset; --final also scores the test split once."""
+    if args.sample:
+        dataset = data.load_sample()
+    elif data.MERGED_FILE.exists():
+        dataset = pd.read_parquet(data.MERGED_FILE)
+    else:
+        raise SystemExit("No dataset yet: run `phishguard build-data` first, or use --sample.")
+    run_training(dataset, final=args.final)
 
-def run_training(dataset):
+def run_training(dataset, final=False):
     """actual function would be implemented here"""
     train_set, valid_set, test_set = data.split(dataset)
     trained_model = model.train(train_set)
