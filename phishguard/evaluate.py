@@ -87,3 +87,10 @@ def bootstrap_ci(true_labels, scores, threshold, metric="f1", repeats=1000, seed
         picked = generator.integers(0, len(true_labels), len(true_labels))
         values.append(metrics(true_labels[picked], scores[picked], threshold)[metric])
     return float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))
+
+def flatten(result):
+    """metrics() dict with the confusion counts moved to their own columns for CSV tables."""
+    flat = {key: value for key, value in result.items() if key != "confusion"}
+    for key, value in result["confusion"].items():
+        flat[key] = value
+    return flat
