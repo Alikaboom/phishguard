@@ -1,13 +1,13 @@
 """
 Command line: setup, build-data, train, scan, report, review.
 """
-
+from phishguard import data, db, evaluate, features, model
 import argparse
 import email
 import sys
-import pandas as pd
 from email import policy
 from pathlib import Path
+import pandas as pd
 
 def parse_eml(path):
     """Read one .eml file and parse {"source", "sender", "subject", "body"}. Prefers the HTML part (links matter)."""
