@@ -131,6 +131,13 @@ def run_training(dataset, final=False):
         db.save_model_run(connection, settings, results)
     finally:
         connection.close()
+    print(f"weight={trained_model['weight']:.2f}  high={trained_model['high']:.2f}  low={trained_model['low']:.2f}")
+    print(f"validation F1={results['validation']['f1']:.3f}  "
+          f"false-positive rate={results['validation']['false_positive_rate']:.3f}")
+    if final:
+        print(f"test F1={results['test']['f1']:.3f}  "
+              f"false-positive rate={results['test']['false_positive_rate']:.3f}")
+    return trained_model
 
 def cmd_scan(args):
     """Loads the model, scan emails from the target, save results, and print summaries."""
