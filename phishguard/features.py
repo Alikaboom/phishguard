@@ -97,7 +97,6 @@ def add_text_columns(emails, remove_stopwords=False):
     table["url_text"] = table["body"].map(url_text)
     return table
 
-
 def feature_matrix(emails):
     """One row of structural features per email, columns = FEATURE_NAMES (what Layer 1 reads)."""
     rows = []
@@ -106,4 +105,37 @@ def feature_matrix(emails):
     return pd.DataFrame(rows, columns=FEATURE_NAMES).astype(float)
 
 def structural_features(sender, subject, body):
-    return
+    """The numbers in FEATURE_NAMES for one email, all floats, safe on empty input."""
+    sender = sender if isinstance(sender, str) else ""
+    subject = subject if isinstance(subject, str) else ""
+    body = body if isinstance(body, str) else ""
+    lower_body = body.lower()
+
+    urls = extract_urls(body)
+    hosts = [url_host(url) for url in urls]
+    ip_links = 0
+    longest_host = 0
+    for host in hosts:
+        if is_ip_host(host):
+            ip_links += 1
+        longest_host = max(longest_host, len(host))
+
+    letters = [character for character in body if character.isalpha()]
+    uppercase_letters = [character for character in letters if character.isupper()]
+    urgency_count = 0
+    for word in URGENCY_WORDS:
+        urgency_count += lower_body.count(word) + subject.lower().count(word)
+    sender_name = sender.split("@")[0]
+
+    return {
+        "num_links": float(len(urls)),
+        "num_ip_links": float(ip_links),
+        "max_host_length": float(longest_host),
+        "num_html_tags": float(len(HTML_TAG_RE.findall(body))),
+        "has_form": float("<form" in lower_body),
+        "num_exclamations": float(body.count("!")),
+        "uppercase_ratio": float(len(uppercase_letters) / len(letters)) if letters else 0.0,
+        "urgency_words": float(urgency_count),
+        "body_length": float(len(body)),
+        "sender_has_digits": float(any(character.isdigit() for character in sender_name)),
+    }
