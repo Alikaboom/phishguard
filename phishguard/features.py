@@ -7,6 +7,7 @@ Layer 2 (Logistic Regression) gets text: subject, URLs, body.
 import ipaddress
 import re
 from urllib.parse import urlparse
+import pandas as pd
 from bs4 import BeautifulSoup
 
 URL_expression = re.compile(r"""(?:https?://|www\.)[^\s<>"')\]]+""", re.IGNORECASE)
