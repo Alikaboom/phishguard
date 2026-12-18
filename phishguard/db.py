@@ -97,3 +97,9 @@ def top_hosts(connection, limit=10):
         "FROM scan_urls JOIN scans ON scans.id = scan_urls.scan_id "
         "WHERE scans.verdict != 'LEGITIMATE' "
         "GROUP BY scan_urls.host ORDER BY count DESC LIMIT ?", (limit,)).fetchall()
+
+def mark_reviewed(connection, scan_id, review):
+    """Analyst feedback. Returns True if the scan existed and was updated."""
+    with connection:
+        cursor = connection.execute("UPDATE scans SET review = ? WHERE id = ?", (review, scan_id))
+    return cursor.rowcount == 1
