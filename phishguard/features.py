@@ -12,6 +12,8 @@ from bs4 import BeautifulSoup
 URL_expression = re.compile(r"""(?:https?://|www\.)[^\s<>"')\]]+""", re.IGNORECASE)
 Punct_expression = re.compile(r"[^\w\s]")
 Spaces_expression = re.compile(r"\s+")
+URL_token = " urltoken "
+HTML_tags = re.compile(r"<[a-zA-Z][^>]*>")
 
 Urgency_words = ["urgent", "immediately", "verify", "suspended", "locked", "confirm",
                  "password", "account", "click", "winner", "unusual activity"]
@@ -61,3 +63,28 @@ def clean_subject(subject):
         return ""
     subject = Punct_expression.sub(" ", subject.lower())
     return Spaces_expression.sub(" ", subject).strip()
+
+def clean_body(body, remove_stopwords=False):
+    """HTML -> visible text, lower-case, every URL -> one token, single spaces.
+
+    Stop words stay by default: 'click here now' or 'verify your account' are made of them.
+    """
+    if not isinstance(body, str) or not body:
+        return ""
+    if "<" in body and ">" in body:
+        body = BeautifulSoup(body, "html.parser").get_text(" ")
+    text = URL_expression.sub(URL_token, body.lower())
+    text = Spaces_expression.sub(" ", text).strip()
+    if remove_stopwords:
+        from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+        kept_words = []
+        for word in text.split():
+            if word not in ENGLISH_STOP_WORDS:
+                kept_words.append(word)
+        text = " ".join(kept_words)
+    return text
+
+
+def url_text(body):
+    """All URLs of the email as one lower-case string (feeds a character n-gram vectorizer)."""
+    return " ".join(extract_urls(body)).lower()
