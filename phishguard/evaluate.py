@@ -76,3 +76,14 @@ def per_source(emails, final_scores, threshold):
         row.update(flatten(metrics(emails["label"].to_numpy()[positions], final_scores[positions], threshold)))
         rows.append(row)
     return pd.DataFrame(rows)
+
+def bootstrap_ci(true_labels, scores, threshold, metric="f1", repeats=1000, seed=42):
+    """Calculate the 95% confidence interval (low, high) for a given metric."""
+    generator = np.random.default_rng(seed)
+    true_labels = np.asarray(true_labels)
+    scores = np.asarray(scores)
+    values = []
+    for _ in range(repeats):
+        picked = generator.integers(0, len(true_labels), len(true_labels))
+        values.append(metrics(true_labels[picked], scores[picked], threshold)[metric])
+    return float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))
