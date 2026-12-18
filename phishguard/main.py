@@ -151,6 +151,13 @@ def cmd_scan(args):
             regression_score = float(regression_scores[0])
             final_score = float(model.fuse(forest_score, regression_score, loaded_model["weight"]))
             verdict = model.verdict(final_score, loaded_model["high"], loaded_model["low"])
+            urls = []
+            for url in features.extract_urls(message["body"]):
+                host = features.url_host(url)
+                urls.append((url, host, features.is_ip_host(host)))
+            scores = {"rf": forest_score, "lr": regression_score, "final": final_score}
+            scan_id = db.save_scan(connection, message, scores, verdict, message_features, urls)
+            print(f"#{scan_id} [{verdict}]: {message.get('subject') or '<no subject>'} score({final_score:.2f})")
     finally:
         connection.close()
 
