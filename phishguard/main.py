@@ -97,6 +97,7 @@ def run_training(dataset, final=False):
     evaluate.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     train_set, validation_set, test_set = data.split(dataset)
     trained_model = model.train(train_set)
+
     validation_labels = validation_set["label"].to_numpy()
     forest_scores, regression_scores = model.predict_layers(trained_model, validation_set)
     trained_model["weight"], weight_history = model.tune_weight(forest_scores, regression_scores, validation_labels)
@@ -104,6 +105,12 @@ def run_training(dataset, final=False):
     validation_scores = model.fuse(forest_scores, regression_scores, trained_model["weight"])
     trained_model["high"], trained_model["low"] = model.tune_thresholds(validation_scores, validation_labels)
     results = {"validation": evaluate.metrics(validation_labels, validation_scores, trained_model["high"])}
+
+    if final:
+        test_labels = test_set["label"].to_numpy()
+        test_forest_scores, test_regression_scores = model.predict_layers(trained_model, test_set)
+        test_scores = model.fuse(test_forest_scores, test_regression_scores, trained_model["weight"])
+        results["test"] = evaluate.metrics(test_labels, test_scores, trained_model["high"])
 
     print(f"weight={trained_model['weight']:.2f}  high={trained_model['high']:.2f}  low={trained_model['low']:.2f}")
     return trained_model
