@@ -70,3 +70,25 @@ def download(key):
     if not path.exists():
         raise FileNotFoundError(f"{key}: download failed, get it from {url} and put it in {manual}")
     return path
+
+def clean(table, source):
+    """Bring any loaded frame to the common columns, remove empty email bodies."""
+    table = table.copy()
+    table["source"] = source
+    for column in ["sender", "subject", "body"]:
+        if column not in table:
+            table[column] = ""
+        table[column] = table[column].fillna("").astype(str)
+    table = table[table["body"].str.strip() != ""]
+    table = table[table["label"].isin([0, 1])]
+    table["label"] = table["label"].astype(int)
+    if len(table) > MAX_ROWS_PER_SOURCE:
+        table = table.sample(n=MAX_ROWS_PER_SOURCE, random_state=SEED)
+    return table[COLUMNS].reset_index(drop=True)
+
+def load_kaggle_phishing(path):
+    """phishingemails: columns 'Email Text' and 'Email Type'."""
+    raw = pd.read_csv(path)
+    labels = raw["Email Type"].str.strip().str.lower().map({"phishing email": 1, "safe email": 0})
+    df = pd.DataFrame({"body": raw["Email Text"], "label": labels})
+    return clean(df, "kaggle_phishing")
