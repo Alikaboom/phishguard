@@ -30,8 +30,6 @@ def read_emails(target):
     if target.suffix.lower() == ".eml":
         return [parse_eml(target)]
     if target.suffix.lower() == ".csv":
-        import pandas as pd
-
         df = pd.read_csv(target).fillna("")
         rows = []
         for i, row in df.iterrows():
