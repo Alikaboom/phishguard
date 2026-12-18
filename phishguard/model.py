@@ -44,12 +44,12 @@ def fuse(p_rf, p_lr, weight):
     """Weighted soft vote. weight of one means Random Forest only, weight of zero Logistic Regression only."""
     return weight * np.asarray(p_rf) + (1 - weight) * np.asarray(p_lr)
 
-def verdict(score, high=default_high, low=default_low):
+def verdict(score, high=DEFAULT_HIGH, low=DEFAULT_LOW):
     if score >= high:
-        return "Phishing"
+        return "PHISHING"
     if score >= low:
-        return "Suspicious"
-    return "Legitimate"
+        return "SUSPICIOUS"
+    return "LEGITIMATE"
 
 def train(train_set):
     """Train Layer 1 on the structural features and Layer 2 on the text views."""
