@@ -184,3 +184,41 @@ def load_enron(path):
         bodies.append(body)
     table = pd.DataFrame({"sender": senders, "subject": subjects, "body": bodies, "label": 0})
     return clean(table, "enron")
+
+def strip_boilerplate(text):
+    """Remove the release stamps so the model cannot learn 'this looks like the Clinton file'."""
+    if not isinstance(text, str):
+        return ""
+    for pattern in BOILERPLATE_PATTERNS:
+        text = pattern.sub(" ", text)
+    return SPACES.sub(" ", text).strip()
+
+def load_clinton(path):
+    """Emails.csv: ExtractedFrom, ExtractedSubject, ExtractedBodyText. All legitimate."""
+    raw = pd.read_csv(path)
+    subject_column = "ExtractedSubject" if "ExtractedSubject" in raw else "MetadataSubject"
+    table = pd.DataFrame({
+        "sender": column_or_blank(raw, "ExtractedFrom"),
+        "subject": column_or_blank(raw, subject_column).map(strip_boilerplate),
+        "body": column_or_blank(raw, "ExtractedBodyText").map(strip_boilerplate),
+        "label": 0,
+    })
+    return clean(table, "clinton")
+
+def load_sample():
+    """The small synthetic CSV (data/sample) with source='sample'."""
+    table = pd.read_csv(SAMPLE_FILE)
+    table["source"] = "sample"
+    for column in ["sender", "subject", "body"]:
+        table[column] = table[column].fillna("").astype(str)
+    return table[COLUMNS]
+
+def load_source(key, path):
+    """Pick the right loader for a dataset key."""
+    if key == "kaggle_phishing":
+        return load_kaggle_phishing(path)
+    if key == "enron":
+        return load_enron(path)
+    if key == "clinton":
+        return load_clinton(path)
+    return load_curated(path, key)
