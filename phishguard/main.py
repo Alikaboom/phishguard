@@ -91,11 +91,10 @@ def cmd_train(args):
     run_training(dataset, final=args.final)
 
 def run_training(dataset, final=False):
-    """actual function would be implemented here"""
+    """Train both layers, tune weight and thresholds on validation, optionally score the test set once."""
     evaluate.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     train_set, validation_set, test_set = data.split(dataset)
     trained_model = model.train(train_set)
-
     validation_labels = validation_set["label"].to_numpy()
     forest_scores, regression_scores = model.predict_layers(trained_model, validation_set)
     trained_model["weight"], weight_history = model.tune_weight(forest_scores, regression_scores, validation_labels)
@@ -104,19 +103,19 @@ def run_training(dataset, final=False):
     trained_model["high"], trained_model["low"] = model.tune_thresholds(validation_scores, validation_labels)
     results = {"validation": evaluate.metrics(validation_labels, validation_scores, trained_model["high"])}
 
+    #Test split is scored only on the final run, after every setting is fixed, so it stays unseen
     if final:
         test_labels = test_set["label"].to_numpy()
         test_forest_scores, test_regression_scores = model.predict_layers(trained_model, test_set)
         test_scores = model.fuse(test_forest_scores, test_regression_scores, trained_model["weight"])
         results["test"] = evaluate.metrics(test_labels, test_scores, trained_model["high"])
-
         phishing_share = float(train_set["label"].mean())
         ablation_table = evaluate.ablation(test_forest_scores, test_regression_scores, test_scores, test_labels, trained_model["high"], phishing_share)
         ablation_table.to_csv(evaluate.FIGURES_DIR / "ablation.csv", index=False)
 
+        # Break down results by dataset source
         source_table = evaluate.per_source(test_set, test_scores, trained_model["high"])
         source_table.to_csv(evaluate.FIGURES_DIR / "per_source.csv", index=False)
-
         test_predictions = (test_scores >= trained_model["high"]).astype(int)
         evaluate.plot_confusion(test_labels, test_predictions, "confusion_test.png", "Test set")
 
