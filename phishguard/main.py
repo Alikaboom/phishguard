@@ -144,16 +144,13 @@ def cmd_scan(args):
     loaded_model = model.load()
     connection = db.connect()
     try:
-        for msg in read_emails(args.target):
-            msg_feat = features.structural_features(msg["sender"], msg["subject"], msg["body"])
-            forest_scores, regress_scores = model.predict_layers(loaded_model, pd.DataFrame([msg]))
+        for message in read_emails(args.target):
+            message_features = features.structural_features(message["sender"], message["subject"], message["body"])
+            forest_scores, regression_scores = model.predict_layers(loaded_model, pd.DataFrame([message]))
             forest_score = float(forest_scores[0])
-            regress_score = float(regress_scores[0])
-            final_score = float(model.fuse(forest_score, regress_score, loaded_model["weight"]))
+            regression_score = float(regression_scores[0])
+            final_score = float(model.fuse(forest_score, regression_score, loaded_model["weight"]))
             verdict = model.verdict(final_score, loaded_model["high"], loaded_model["low"])
-            scores = {"rf": forest_score, "lr": regress_score, "final": final_score}
-            db.save_scan(connection, msg, scores, verdict, msg_feat, [])
-            print(f"[{verdict}]: {msg.get('subject') or '<no subject>'} score({final_score:.2f})")
     finally:
         connection.close()
 
