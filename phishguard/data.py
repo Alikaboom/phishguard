@@ -116,3 +116,43 @@ def merge(frames, report=None):
         report["per_source"] = {source: int(count) for source, count in df["source"].value_counts().items()}
     return df.reset_index(drop=True)
 
+
+def column_or_blank(table, name):
+    """The named column, or a column of empty strings when the file does not have it."""
+    if name in table:
+        return table[name]
+    return pd.Series([""] * len(table), index=table.index)
+
+def load_curated(path, source):
+    """curated files (Nazario, Nigerian_Fraud, CEAS_08): sender, subject, body, label."""
+    raw = pd.read_csv(path)
+    raw.columns = [column.strip().lower() for column in raw.columns]
+    if "label" in raw:
+        labels = pd.to_numeric(raw["label"], errors="coerce")
+    else:
+        labels = 1  # phishing-only file without a label column
+    table = pd.DataFrame({
+        "sender": column_or_blank(raw, "sender"),
+        "subject": column_or_blank(raw, "subject"),
+        "body": column_or_blank(raw, "body"),
+        "label": labels,
+    })
+    return clean(table, source)
+
+def parse_raw_email(raw_text):
+    """Enron 'message' column to (sender, subject, body)."""
+    message = email.message_from_string(raw_text, policy=policy.default)
+    sender = str(message.get("From", "") or "")
+    subject = str(message.get("Subject", "") or "")
+    part = message.get_body(preferencelist=("plain", "html")) if message.is_multipart() else message
+    body = ""
+    if part is not None:
+        try:
+            body = part.get_content()
+        except Exception:
+            payload = part.get_payload(decode=True)
+            if isinstance(payload, bytes):
+                body = payload.decode("utf-8", errors="replace")
+            else:
+                body = str(payload or "")
+    return sender, subject, body
