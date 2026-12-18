@@ -61,3 +61,18 @@ def ablation(forest_scores, regression_scores, fused_scores, true_labels, thresh
         row.update(flatten(metrics(true_labels, scores, threshold)))
         rows.append(row)
     return pd.DataFrame(rows)
+
+def per_source(emails, final_scores, threshold):
+    """
+    Metrics for each dataset on its own.
+    Legit-only sources (enron, clinton), read false_positive_rate. Phishing-only sources, read recall.
+    """
+    emails = emails.reset_index(drop=True)
+    final_scores = np.asarray(final_scores)
+    rows = []
+    for source in sorted(emails["source"].unique()):
+        positions = np.flatnonzero(emails["source"].to_numpy() == source)
+        row = {"source": source, "rows": len(positions)}
+        row.update(flatten(metrics(emails["label"].to_numpy()[positions], final_scores[positions], threshold)))
+        rows.append(row)
+    return pd.DataFrame(rows)
