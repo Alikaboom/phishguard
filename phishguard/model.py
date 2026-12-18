@@ -14,6 +14,13 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss, roc_curve
 from sklearn.pipeline import Pipeline
 
+ROOT = Path(__file__).resolve().parent.parent
+MODEL_FILE = ROOT / "models" / "phishguard.joblib"
+SEED = 42
+DEFAULT_WEIGHT = 0.5
+DEFAULT_HIGH = 0.80
+DEFAULT_LOW = 0.45
+
 def build_layer1():
     """Random Forest on the structural features, calibrated so its probabilities can be averaged."""
     forest = RandomForestClassifier(n_estimators=300, class_weight="balanced",
