@@ -92,3 +92,27 @@ def load_kaggle_phishing(path):
     labels = raw["Email Type"].str.strip().str.lower().map({"phishing email": 1, "safe email": 0})
     df = pd.DataFrame({"body": raw["Email Text"], "label": labels})
     return clean(df, "kaggle_phishing")
+
+def merge(frames, report=None):
+    """
+    Join all sources and drop duplicate emails (same text, ignoring case and spaces).
+    An email that appears with BOTH labels is dropped completely.
+    If a dict is passed as report, it is filled with the counts for data_quality.json.
+    """
+    df = pd.concat(frames, ignore_index=True)
+    rows_loaded = len(df)
+    df["hash"] = df["body"].map(lambda t: hashlib.sha1(" ".join(t.lower().split()).encode()).hexdigest())
+    labels_per_hash = df.groupby("hash")["label"].nunique()
+    conflicting = labels_per_hash[labels_per_hash > 1].index
+    conflict_rows = int(df["hash"].isin(conflicting).sum())
+    df = df[~df["hash"].isin(conflicting)]
+    rows_before_dedup = len(df)
+    df = df.drop_duplicates(subset="hash").drop(columns="hash")
+    if report is not None:
+        report["rows_loaded"] = rows_loaded
+        report["dropped_label_conflicts"] = conflict_rows
+        report["dropped_duplicates"] = rows_before_dedup - len(df)
+        report["rows_kept"] = len(df)
+        report["per_source"] = {source: int(count) for source, count in df["source"].value_counts().items()}
+    return df.reset_index(drop=True)
+
