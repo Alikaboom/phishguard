@@ -222,3 +222,33 @@ def load_source(key, path):
     if key == "clinton":
         return load_clinton(path)
     return load_curated(path, key)
+
+def build_dataset(include_extra=False):
+    """Download and load every source, merge, save emails.parquet and data_quality.json."""
+    keys = DEFAULT_SOURCES + (EXTRA_SOURCES if include_extra else [])
+    frames = []
+    for key in keys:
+        try:
+            path = download(key)
+        except Exception as error:
+            print(f"skip {key}: {error}")
+            continue
+        print(f"load {key} <- {path}")
+        frames.append(load_source(key, path))
+    if not frames:
+        raise SystemExit("No dataset could be loaded. Use --sample for the synthetic data.")
+    report = {}
+    dataset = merge(frames, report)
+    MERGED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    dataset.to_parquet(MERGED_FILE, index=False)
+    QUALITY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    QUALITY_FILE.write_text(json.dumps(report, indent=2))
+    return dataset
+
+def split(dataset):
+    """Stratified 70/15/15 (train, validation, test), same phishing share in each."""
+    train_set, rest = train_test_split(dataset, train_size=0.70, stratify=dataset["label"], random_state=SEED)
+    valid_set, test_set = train_test_split(rest, train_size=0.50, stratify=rest["label"],
+                                                random_state=SEED)
+    return (train_set.reset_index(drop=True), valid_set.reset_index(drop=True),
+            test_set.reset_index(drop=True))
