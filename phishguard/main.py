@@ -121,8 +121,16 @@ def run_training(dataset, final=False):
 
         test_predictions = (test_scores >= trained_model["high"]).astype(int)
         evaluate.plot_confusion(test_labels, test_predictions, "confusion_test.png", "Test set")
+
     model.save(trained_model)
     connection = db.connect()
+
+    try:
+        settings = {"weight": trained_model["weight"], "high": trained_model["high"],
+                    "low": trained_model["low"]}
+        db.save_model_run(connection, settings, results)
+    finally:
+        connection.close()
 
 def cmd_scan(args):
     """Loads the model, scan emails from the target, save results, and print summaries."""
