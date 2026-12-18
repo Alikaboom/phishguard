@@ -85,3 +85,14 @@ def tune_thresholds(validation_scores, validation_labels, max_fpr=0.005, min_rec
     allowed_for_suspicious = true_positive_rates >= min_recall
     low = float(thresholds[allowed_for_suspicious].max()) if allowed_for_suspicious.any() else 0.0
     return high, min(low, high)
+
+def save(trained_model):
+    MODEL_FILE.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(trained_model, MODEL_FILE)
+    return MODEL_FILE
+
+def load():
+    """loads model files."""
+    if not MODEL_FILE.exists():
+        raise SystemExit("No trained model yet: run `phishguard train` first.")
+    return joblib.load(MODEL_FILE)
